@@ -1,0 +1,17 @@
+# Node
+node_modules/
+npm-debug.log*
+yarn-error.log*
+*.log
+
+# Builds / maps (if any)
+dist/
+build/
+*.map
+
+# App data & secrets
+.env
+data/
+# OS/editor noise
+.DS_Store
+*.swp

@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mechanic Management System</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* CSS Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+</body>
+</html>
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background-color: #282c34;
+            min-height: 100vh;
+            color: white;
+            line-height: 1.6;
+        }
+
+        #app {
+            text-align: center;
+            min-height: 100vh;
+        }
+
+        /* Header Styles */
+        .header {
+            background-color: #1e2328;
+            border-bottom: 2px solid #61dafb;
+            box-shadow: 0 4px 20px rgba(97, 218, 251, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: #61dafb;
+            font-size: 2rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-shadow: 0 0 10px rgba(97, 218, 251, 0.5);
+            animation: glow-pulse 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow-pulse {
+            from {
+                text-shadow: 0 0 10px rgba(97, 218, 251, 0.5);
+            }
+            to {
+                text-shadow: 0 0 20px rgba(97, 218, 251, 0.8);
+            }
+        }
+
+        .header h1 i {
+            animation: wrench-spin infinite 8s linear;
+        }
+
+        @keyframes wrench-spin {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .region-selector {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 500;
+            color: #61dafb;
+        }
+
+        .region-selector select {
+            padding: 0.75rem 1.25rem;
+            border: 2px solid #61dafb;
+            border-radius: 12px;
+            background: #1e2328;
+            color: #61dafb;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px rgba(97, 218, 251, 0.2);
+        }
+
+        .region-selector select:focus {
+            outline: none;
+            border-color: #ffffff;
+            box-shadow: 0 0 20px rgba(97, 218, 251, 0.6);
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .region-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .region-header h2 {
+            color: #61dafb;
+            font-size: calc(20px + 2vmin);
+            font-weight: 700;
+            text-shadow: 0 0 15px rgba(97, 218, 251, 0.6);
+            animation: title-glow 4s ease-in-out infinite alternate;
+        }
+
+        @keyframes title-glow {
+            from {
+                text-shadow: 0 0 15px rgba(97, 218, 251, 0.6);
+            }
+            to {
+                text-shadow: 0 0 25px rgba(97, 218, 251, 1);
+            }
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+            background: #1e2328;
+            padding: 0.75rem;
+            border-radius: 16px;
+            border: 2px solid #61dafb;
+            box-shadow: 0 0 20px rgba(97, 218, 251, 0.3);
+        }
+
+        .tab-button {
+            flex: 1;
+            padding: 1.25rem 1.5rem;
+            background: transparent;
+            border: 2px solid transparent;
+            border-radius: 12px;
+            color: #8892b0;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tab-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(97, 218, 251, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .tab-button:hover::before {
+            left: 100%;
+        }
+
+        .tab-button:hover {
+            color: #61dafb;
+            border-color: #61dafb;
+            box-shadow: 0 0 15px rgba(97, 218, 251, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .tab-button.active {
+            background: #61dafb;
+            color: #282c34;
+            border-color: #61dafb;
+            box-shadow: 0 0 25px rgba(97, 218, 251, 0.6);
+        }
+
+        .tab-button i {
+            transition: transform 0.3s ease;
+        }
+
+        .tab-button:hover i {
+            transform: scale(1.2);
+        }
+
+        /* Tab Content */
+        .tab-content {
+            background: #1e2328;
+            border-radius: 20px;
+            border: 2px solid #61dafb;
+            box-shadow: 0 0 30px rgba(97, 218, 251, 0.3);
+            min-height: 500px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tab-content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #61dafb, #ffffff, #61dafb);
+            animation: border-flow 3s linear infinite;
+        }
+
+        @keyframes border-flow {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .tab-panel {
+            display: none;
+            padding: 2.5rem;
+            text-align: left;
+        }
+
+        .tab-panel.active {
+            display: block;
+            animation: fade-in 0.5s ease-in;
+        }
+
+        @keyframes fade-in {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .panel-header {
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #61dafb;
+            text-align: center;
+        }
+
+        .panel-header h3 {
+            color: #61dafb;
+            font-size: 1.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            text-shadow: 0 0 10px rgba(97, 218, 251, 0.5);
+        }
+
+        /* Content Grid */
+        .content-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        /* Cards */
+        .card {
+            background: #282c34;
+            border-radius: 16px;
+            border: 2px solid #61dafb;
+            box-shadow: 0 0 20px rgba(97, 218, 251, 0.3);
+            transition: all 0.4s ease;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-radius: 16px;
+            padding: 2px;
+            background: linear-gradient(45deg, #61dafb, #ffffff, #61dafb);
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask-composite: exclude;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        .card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 15px 40px rgba(97, 218, 251, 0.5);
+        }
+
+        .card-header {
+            padding: 1.75rem;
+            background: linear-gradient(135deg, #1e2328 0%, #2d3748 100%);
+            border-bottom: 2px solid #61dafb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-header h4 {
+            color: #61dafb;
+            font-size: 1.3rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-shadow: 0 0 5px rgba(97, 218, 251, 0.5);
+        }
+
+        .card-body {
+            padding: 1.75rem;
+        }
+
+        .card-body p {
+            color: #8892b0;
+            margin-bottom: 1.25rem;
+            line-height: 1.7;
+        }
+
+        .assigned-info {
+            background: linear-gradient(135deg, #1e2328 0%, #2d3748 100%);
+            padding: 1.25rem;
+            border-radius: 12px;
+            border-left: 4px solid #61dafb;
+            margin-top: 1.25rem;
+            box-shadow: inset 0 0 10px rgba(97, 218, 251, 0.1);
+        }
+
+        .assigned-info strong {
+            color: #61dafb;
+        }
+
+        .card-actions {
+            padding: 1.25rem 1.75rem;
+            background: #1e2328;
+            border-top: 2px solid #61dafb;
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        /* Status Badges */
+        .status {
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            text-shadow: 0 0 5px currentColor;
+            animation: status-glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes status-glow {
+            from { box-shadow: 0 0 5px currentColor; }
+            to { box-shadow: 0 0 15px currentColor; }
+        }
+
+        .status-open {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: #ffffff;
+        }
+
+        .status-assigned {
+            background: linear-gradient(135deg, #10b981, #047857);
+            color: #ffffff;
+        }
+
+        .status-unassigned {
+            background: linear-gradient(135deg, #ef4444, #b91c1c);
+            color: #ffffff;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.875rem 1.75rem;
+            border: 2px solid transparent;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+            white-space: nowrap;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #61dafb 0%, #21d4fd 100%);
+            color: #282c34;
+            box-shadow: 0 0 20px rgba(97, 218, 251, 0.4);
+            border-color: #61dafb;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 10px 30px rgba(97, 218, 251, 0.6);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+            color: white;
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.4);
+            border-color: #06b6d4;
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 10px 30px rgba(6, 182, 212, 0.6);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: #61dafb;
+            border-color: #61dafb;
+            box-shadow: 0 0 10px rgba(97, 218, 251, 0.2);
+        }
+
+        .btn-outline:hover {
+            background: rgba(97, 218, 251, 0.1);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(97, 218, 251, 0.4);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #8892b0;
+            font-size: calc(14px + 2vmin);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(40, 44, 52, 0.95);
+            backdrop-filter: blur(10px);
+        }
+
+        .modal-content {
+            background: #282c34;
+            margin: 5% auto;
+            padding: 2.5rem;
+            border-radius: 20px;
+            border: 2px solid #61dafb;
+            box-shadow: 0 0 50px rgba(97, 218, 251, 0.5);
+            width: 90%;
+            max-width: 500px;
+            position: relative;
+            animation: modal-appear 0.5s ease;
+        }
+
+        @keyframes modal-appear {
+            from {
+                opacity: 0;
+                transform: translateY(-50px) scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .close {
+            position: absolute;
+            right: 1.5rem;
+            top: 1.5rem;
+            color: #8892b0;
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .close:hover {
+            color: #61dafb;
+            text-shadow: 0 0 10px #61dafb;
+            transform: scale(1.2);
+        }
+
+        .modal-content h2 {
+            margin-bottom: 2rem;
+            color: #61dafb;
+            font-weight: 600;
+            text-align: center;
+            font-size: calc(18px + 2vmin);
+            text-shadow: 0 0 10px rgba(97, 218, 251, 0.5);
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 1.75rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.75rem;
+            color: #61dafb;
+            font-weight: 600;
+            text-shadow: 0 0 5px rgba(97, 218, 251, 0.3);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 1rem 1.25rem;
+            border: 2px solid #61dafb;
+            border-radius: 12px;
+            background: #1e2328;
+            color: #61dafb;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px rgba(97, 218, 251, 0.2);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #ffffff;
+            box-shadow: 0 0 25px rgba(97, 218, 251, 0.6);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* Status Messages */
+        .status-message {
+            position: fixed;
+            top: 120px;
+            right: 2rem;
+            padding: 1.25rem 2rem;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 0 30px currentColor;
+            transform: translateX(400px);
+            transition: transform 0.5s ease;
+            z-index: 1001;
+            border: 2px solid currentColor;
+        }
+
+        .status-message.show {
+            transform: translateX(0);
+            animation: status-pulse 0.5s ease-in;
+        }
+
+        @keyframes status-pulse {
+            0% { transform: translateX(0) scale(1); }
+            50% { transform: translateX(0) scale(1.05); }
+            100% { transform: translateX(0) scale(1); }
+        }
+
+        .status-message.success {
+            background: linear-gradient(135deg, #10b981, #047857);
+            color: #ffffff;
+        }
+
+        .status-message.error {
+            background: linear-gradient(135deg, #ef4444, #b91c1c);
+            color: #ffffff;
+        }
+
+        .status-message.info {
+            background: linear-gradient(135deg, #61dafb, #21d4fd);
+            color: #282c34;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 1.5rem;
+                padding: 1.25rem;
+            }
+            
+            .header h1 {
+                font-size: calc(16px + 2vmin);
+            }
+            
+            .region-header {
+                flex-direction: column;
+                gap: 1.5rem;
+                text-align: center;
+            }
+            
+            .region-header h2 {
+                font-size: calc(18px + 2vmin);
+            }
+            
+            .tabs {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+            
+            .tab-button {
+                justify-content: center;
+                padding: 1rem;
+            }
+            
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .card-actions {
+                flex-direction: column;
+            }
+            
+            .modal-content {
+                margin: 10% auto;
+                width: 95%;
+                padding: 2rem;
+            }
+            
+            .status-message {
+                right: 1rem;
+                left: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <header class="header">
+            <div class="header-content">
+                <h1><i class="fas fa-wrench"></i> Mechanic Management System</h1>
+                <div class="region-selector">
+                    <label for="regionSelect">Region:</label>
+                    <select id="regionSelect" onchange="switchRegion(this.value)">
+                        <option value="OKC">Oklahoma City (OKC)</option>
+                        <option value="ATX">Austin (ATX)</option>
+                        <option value="Tulsa">Tulsa</option>
+                    </select>
+                </div>
+            </div>
+        </header>
+
+        <div class="container">
+            <div class="region-header">
+                <h2 id="currentRegion">Oklahoma City (OKC)</h2>
+                <button class="btn btn-primary" onclick="showAddModal()">
+                    <i class="fas fa-plus"></i> Add New
+                </button>
+            </div>
+
+            <div class="tabs">
+                <button class="tab-button active" onclick="showTab('jobs')">
+                    <i class="fas fa-tasks"></i> Jobs
+                </button>
+                <button class="tab-button" onclick="showTab('repairs')">
+                    <i class="fas fa-tools"></i> Repairs
+                </button>
+                <button class="tab-button" onclick="showTab('mechanics')">
+                    <i class="fas fa-user-tie"></i> Mechanics
+                </button>
+                <button class="tab-button" onclick="showTab('apprentices')">
+                    <i class="fas fa-user-graduate"></i> Apprentices
+                </button>
+                <button class="tab-button" onclick="showTab('notifications')">
+                     <i class="fas fa-bell"></i> Notifications
+</button>
+
+</div>
+
+            <div class="tab-content">
+  <!-- Jobs Tab -->
+  <div id="jobs" class="tab-panel active">
+    <div class="panel-header"><h3><i class="fas fa-tasks"></i> Jobs</h3></div>
+    <div id="jobs-content" class="content-grid"></div>
+  </div>
+
+  <!-- Repairs Tab -->
+  <div id="repairs" class="tab-panel">
+    <div class="panel-header"><h3><i class="fas fa-tools"></i> Repairs</h3></div>
+    <div id="repairs-content" class="content-grid"></div>
+  </div>
+
+  <!-- Mechanics Tab -->
+  <div id="mechanics" class="tab-panel">
+    <div class="panel-header"><h3><i class="fas fa-user-tie"></i> Mechanics</h3></div>
+    <div id="mechanics-content" class="content-grid"></div>
+  </div>
+
+  <!-- Apprentices Tab -->
+<div id="notifications" class="tab-panel">
+  <div class="panel-header" style="display:flex;gap:.5rem;justify-content:space-between;align-items:center;">
+    <h3><i class="fas fa-bell"></i> Notifications</h3>
+    <div>
+      <button type="button" class="btn btn-outline" onclick="refreshNotifications()">
+        <i class="fas fa-rotate"></i> Refresh
+      </button>
+      <button type="button" class="btn btn-outline" onclick="clearNotifications('accepted')">
+        <i class="fas fa-check-circle"></i> Clear Accepted
+      </button>
+      <button type="button" class="btn btn-outline" onclick="clearNotifications('all')">
+        <i class="fas fa-trash"></i> Clear All
+      </button>
+    </div>
+  </div>
+  <div id="notifications-content" class="content-grid"></div>
+</div>
+    <!-- rendered by app.js -->
+  </div>
+</div>
+
+</div>
+
+    <!-- Modal for adding new items -->
+    <div id="addModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="hideAddModal()">&times;</span>
+            <h2>Add New Item</h2>
+            <form id="addForm">
+                <div class="form-group">
+                    <label for="itemType">Type:</label>
+                    <select id="itemType" onchange="updateAddForm()" required>
+                        <option value="job">Job</option>
+                        <option value="repair">Repair</option>
+                        <option value="mechanic">Mechanic</option>
+                        <option value="apprentice">Apprentice</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="itemName">Name/Title:</label>
+                    <input type="text" id="itemName" required>
+                </div>
+                <div class="form-group" id="emailGroup">
+                    <label for="itemEmail">Email:</label>
+                    <input type="email" id="itemEmail">
+                </div>
+                <div class="form-group" id="descriptionGroup">
+                    <label for="itemDescription">Description:</label>
+                    <textarea id="itemDescription" rows="3"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Add Item</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Assignment Modal -->
+    <div id="assignModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="hideAssignModal()">&times;</span>
+            <h2 id="assignModalTitle">Assign</h2>
+            <form id="assignForm">
+                <div class="form-group">
+                    <label id="assignLabel">Select:</label>
+                    <select id="assignSelect" required>
+                        <option value="1">John Smith</option>
+                        <option value="2">Sarah Johnson</option>
+                        <option value="3">Mike Wilson</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Assign</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Status messages -->
+    <div id="statusMessage" class="status-message"></div>
+
+</body>
+</html> Remove Mechanic
+                                </button>
+                            </div>
+                        </div>
+
+
+                <!-- Repairs Tab -->
+                <div id="repairs" class="tab-panel">
+                    <div class="panel-header">
+                        <h3><i class="fas fa-tools"></i> Repairs</h3>
+                    </div>
+                    <div id="repairs-content" class="content-grid">
+                        <div class="card">
+                            <div class="card-header">
+                                <h4>Oil Leak Fix</h4>
+                                <span class="status status-open">Open</span>
+                            </div>
+                            <div class="card-body">
+                                <p>Fix oil pan gasket leak on 2018 Honda Civic. Quick repair needed.</p>
+                                <div class="assigned-info">
+                                    <strong>Assigned Mechanics:</strong> None
+                                </div>
+                            </div>
+                            <div class="card-actions">
+                                <button class="btn btn-secondary">
+                                    <i class="fas fa-user-plus"></i> Assign Mechanic
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h4>AC Compressor Replacement</h4>
+                                <span class="status status-assigned">Assigned</span>
+                            </div>
+                            <div class="card-body">
+                                <p>Replace faulty AC compressor and check entire cooling system.</p>
+                                <div class="assigned-info">
+                                    <strong>Assigned Mechanics:</strong> Mike Wilson
+                                </div>
+                            </div>
+                            <div class="card-actions">
+                                <button class="btn btn-secondary">
+                                    <i class="fas fa-user-plus"></i> Assign Mechanic
+                                </button>
+                                <button class="btn btn-outline">
+                                    <i class="fas fa-user-minus"></i> Remove Mechanic
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mechanics Tab -->
+                <div id="mechanics" class="tab-panel">
+                    <div class="panel-header">
+                        <h3><i class="fas fa-user-tie"></i> Mechanics</h3>
+                    </div>
+                    <div id="mechanics-content" class="content-grid">
+                        <div class="card">
+                            <div class="card-header">
+                                <h4><i class="fas fa-user-tie"></i> John Smith</h4>
+                            </div>
+                            <div class="card-body">
+                                <p><strong>Email:</strong> john.smith@company.com</p>
+                                <div class="assigned-info">
+                                    <strong>Apprentices:</strong> Tom Brown, Alex Miller
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h4><i class="fas fa-user-tie"></i> Sarah Johnson</h4>
+                            </div>
+                            <div class="card-body">
+                                <p><strong>Email:</strong> sarah.johnson@company.com</p>
+                                <div class="assigned-info">
+                                    <strong>Apprentices:</strong> Lisa Davis
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h4><i class="fas fa-user-tie"></i> Mike Wilson</h4>
+                            </div>
+                            <div class="card-body">
+                                <p><strong>Email:</strong> mike.wilson@company.com</p>
+                                <div class="assigned-info">
+                                    <strong>Apprentices:</strong> None
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Apprentices Tab -->
+                <div id="apprentices" class="tab-panel">
+                    <div class="panel-header">
+                        <h3><i class="fas fa-user-graduate"></i> Apprentices</h3>
+                    </div>
+                    <div id="apprentices-content" class="content-grid">
+                        <div class="card">
+                            <div class="card-header">
+                                <h4><i class="fas fa-user-graduate"></i> Tom Brown</h4>
+                                <span class="status status-assigned">Assigned</span>
+                            </div>
+                            <div class="card-body">
+                                <p><strong>Email:</strong> tom.brown@company.com</p>
+                                <div class="assigned-info">
+                                    <strong>Assigned to:</strong> John Smith
+                                </div>
+                            </div>
+                            <div class="card-actions">
+                                <button class="btn btn-secondary">
+                                    <i class="fas fa-user-plus"></i> Reassign
+                                </button>
+                                <button class="btn btn-outline">
+                                    <i class="fas fa-user-minus"></i>
+<!-- in public/index.html -->
+<script src="/app.js?v=notif_title1" defer></script>
+
+</body>
+</html>
